@@ -21,4 +21,6 @@ public interface EmployeeRepository extends JpaRepository<Employee, UUID>, JpaSp
     Optional<Employee> findByEmail(String email);
 
     List<Employee> findByDepartmentId(UUID departmentId);
+
+    Optional<Employee> findByDepartmentIdAndIsManagerTrue(UUID departmentId);
 }

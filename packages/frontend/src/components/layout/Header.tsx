@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useAuth, useLogout } from "@/features/auth/useAuth";
+import { NotificationBell } from "@/features/notification/NotificationBell";
 
 export function Header() {
   const { user } = useAuth();
@@ -17,6 +18,7 @@ export function Header() {
       <div className="flex-1" />
       {user && (
         <div className="flex items-center gap-3">
+          <NotificationBell />
           <span className="text-sm text-muted-foreground">
             {user.name}
             <span className="ml-2 text-xs">({user.role === "ADMIN" ? "管理者" : "社員"})</span>

@@ -37,6 +37,21 @@ Phase C: 実装（Unit 05 / 06 並列）
     ▼          ▼
   Unit 05    Unit 06
   勤怠修正   月次集計
+    │
+    ▼
+Phase D: 実装（Unit 07 / 08 並列）
+  - Flyway V5〜V7（leave_requests, notifications, attendance_records 変更）
+    │
+    ├──────────┐
+    ▼          ▼
+  Unit 07    Unit 08
+  通知       休暇申請
+    │          │
+    └────┬─────┘
+         ▼
+Phase E: 実装（Unit 09）
+  Unit 09
+  月次集計・有給統合
 ```
 
 ### Phase A で定義するもの
@@ -72,6 +87,9 @@ Phase C: 実装（Unit 05 / 06 並列）
 | 04 | [打刻・勤怠](unit_04_attendance.md) | B | attendance_records | clock-in/out, history, team, all |
 | 05 | [勤怠修正](unit_05_correction.md) | C | attendance_corrections | corrections, pending, approve, reject |
 | 06 | [月次集計・帳票](unit_06_report.md) | C | — | monthly, csv, pdf |
+| 07 | [アプリ内通知](unit_07_notification.md) | D | notifications | notifications, unread-count, read |
+| 08 | [休暇申請](unit_08_leave.md) | D | leave_requests, leave_request_days | leaves, pending, approve, reject, cancel |
+| 09 | [月次集計・有給統合](unit_09_report-leave.md) | E | — | monthly（拡張） |
 
 ## 実装順序
 
@@ -79,6 +97,8 @@ Phase C: 実装（Unit 05 / 06 並列）
 2. **Phase A** → インターフェース定義（Flyway V1〜V3 + Entity + Service interface + DTO）
 3. **Phase B: Unit 01〜04** → **並列実装**（Service 実装・Controller・テスト・Frontend）
 4. **Phase C: Unit 05 / 06** → **並列実装**（Flyway V4 + 修正・集計の実装）
+5. **Phase D: Unit 07 / 08** → **並列実装**（Flyway V5〜V7 + 通知・休暇申請の実装）
+6. **Phase E: Unit 09** → 月次集計に有給日数統合
 
 ## Flyway マイグレーション順序
 
@@ -88,4 +108,7 @@ Phase C: 実装（Unit 05 / 06 並列）
 | V2 | `V2__create_employees.sql` | Phase A |
 | V3 | `V3__create_attendance_records.sql` | Phase A |
 | V4 | `V4__create_attendance_corrections.sql` | Phase C |
+| V5 | `V5__create_leave_requests.sql` | Phase D |
+| V6 | `V6__create_notifications.sql` | Phase D |
+| V7 | `V7__add_leave_columns_to_attendance_records.sql` | Phase D |
 | V1000 | `V1000__seed_data.sql` | Phase B 完了後 |

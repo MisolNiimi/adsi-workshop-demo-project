@@ -19,4 +19,6 @@ public interface AttendanceRecordRepository extends JpaRepository<AttendanceReco
 
     @EntityGraph(attributePaths = {"employee", "employee.department"})
     List<AttendanceRecord> findByEmployeeIdInAndWorkDateBetween(List<UUID> employeeIds, LocalDate start, LocalDate end);
+
+    Optional<AttendanceRecord> findByEmployeeIdAndWorkDateAndLeaveTypeIsNotNull(UUID employeeId, LocalDate workDate);
 }
