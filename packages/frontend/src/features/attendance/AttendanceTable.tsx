@@ -60,9 +60,9 @@ const columns: Column<DailyAttendanceResponse>[] = [
     header: "メモ",
     render: (day) => {
       if (!hasMemo(day)) return null;
-      const record = day.records.find((r) => r.clockInMemo || r.clockOutMemo);
-      if (!record) return null;
-      return <MemoPopover record={record} />;
+      const recordsWithMemo = day.records.filter((r) => r.clockInMemo || r.clockOutMemo);
+      if (recordsWithMemo.length === 0) return null;
+      return <MemoPopover records={recordsWithMemo} />;
     },
   },
   {

@@ -1,7 +1,11 @@
 package com.example.attendance.attendance.entity;
 
 import com.example.attendance.employee.entity.Employee;
+import com.example.attendance.leave.entity.LeaveType;
+import com.example.attendance.leave.entity.LeaveUnit;
 import jakarta.persistence.Column;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
 import jakarta.persistence.FetchType;
@@ -41,7 +45,6 @@ public class AttendanceRecord {
     @Column(nullable = false)
     private LocalDate workDate;
 
-    @Column(nullable = false)
     private Instant clockIn;
 
     private Instant clockOut;
@@ -51,6 +54,14 @@ public class AttendanceRecord {
 
     @Column(length = 100)
     private String clockOutMemo;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "leave_type", length = 20)
+    private LeaveType leaveType;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "leave_unit", length = 10)
+    private LeaveUnit leaveUnit;
 
     @Column(nullable = false)
     @Builder.Default

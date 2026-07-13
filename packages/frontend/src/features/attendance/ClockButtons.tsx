@@ -49,7 +49,8 @@ export function ClockButtons() {
   const clockInMutation = useClockIn();
   const clockOutMutation = useClockOut();
   const [memoOpen, setMemoOpen] = useState(false);
-  const [memo, setMemo] = useState("");
+  const [clockInMemo, setClockInMemo] = useState("");
+  const [clockOutMemo, setClockOutMemo] = useState("");
 
   if (isLoading) {
     return (
@@ -72,20 +73,20 @@ export function ClockButtons() {
   const lastRecord = todayStatus?.records[todayStatus.records.length - 1];
 
   const handleClockIn = () => {
-    const trimmed = memo.trim() || undefined;
+    const trimmed = clockInMemo.trim() || undefined;
     clockInMutation.mutate(trimmed, {
       onSuccess: () => {
-        setMemo("");
+        setClockInMemo("");
         setMemoOpen(false);
       },
     });
   };
 
   const handleClockOut = () => {
-    const trimmed = memo.trim() || undefined;
+    const trimmed = clockOutMemo.trim() || undefined;
     clockOutMutation.mutate(trimmed, {
       onSuccess: () => {
-        setMemo("");
+        setClockOutMemo("");
         setMemoOpen(false);
       },
     });
@@ -113,16 +114,43 @@ export function ClockButtons() {
           メモを追加
         </button>
         {memoOpen && (
-          <div className="mt-2">
-            <textarea
-              value={memo}
-              onChange={(e) => setMemo(e.target.value)}
-              maxLength={100}
-              rows={2}
-              placeholder="メモを入力（任意・100文字まで）"
-              className="w-full rounded-md border px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-ring"
-            />
-            <p className="text-xs text-muted-foreground text-right mt-1">{memo.length}/100</p>
+          <div className="mt-2 space-y-2">
+            {canClockIn && (
+              <div>
+                <label className="text-xs text-muted-foreground">
+                  出勤メモ
+                  <textarea
+                    value={clockInMemo}
+                    onChange={(e) => setClockInMemo(e.target.value)}
+                    maxLength={100}
+                    rows={2}
+                    placeholder="出勤時のメモ（任意・100文字まで）"
+                    className="mt-1 w-full rounded-md border px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-ring"
+                  />
+                </label>
+                <p className="text-xs text-muted-foreground text-right mt-1">
+                  {clockInMemo.length}/100
+                </p>
+              </div>
+            )}
+            {canClockOut && (
+              <div>
+                <label className="text-xs text-muted-foreground">
+                  退勤メモ
+                  <textarea
+                    value={clockOutMemo}
+                    onChange={(e) => setClockOutMemo(e.target.value)}
+                    maxLength={100}
+                    rows={2}
+                    placeholder="退勤時のメモ（任意・100文字まで）"
+                    className="mt-1 w-full rounded-md border px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-ring"
+                  />
+                </label>
+                <p className="text-xs text-muted-foreground text-right mt-1">
+                  {clockOutMemo.length}/100
+                </p>
+              </div>
+            )}
           </div>
         )}
       </div>

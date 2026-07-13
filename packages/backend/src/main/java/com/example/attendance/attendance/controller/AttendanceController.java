@@ -40,14 +40,14 @@ public class AttendanceController {
     @ResponseStatus(HttpStatus.CREATED)
     public AttendanceRecordResponse clockIn(
             @RequestParam UUID employeeId,
-            @Valid @Size(max = 100) @RequestParam(required = false) String memo) {
+            @Size(max = 100) @RequestParam(required = false) String memo) {
         return attendanceService.clockIn(employeeId, memo);
     }
 
     @PostMapping("/clock-out")
     public AttendanceRecordResponse clockOut(
             @RequestParam UUID employeeId,
-            @Valid @Size(max = 100) @RequestParam(required = false) String memo) {
+            @Size(max = 100) @RequestParam(required = false) String memo) {
         return attendanceService.clockOut(employeeId, memo);
     }
 

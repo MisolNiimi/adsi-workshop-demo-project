@@ -1,6 +1,7 @@
 package com.example.attendance.attendance.repository;
 
 import com.example.attendance.attendance.entity.AttendanceRecord;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.LocalDate;
@@ -16,5 +17,8 @@ public interface AttendanceRecordRepository extends JpaRepository<AttendanceReco
 
     Optional<AttendanceRecord> findByEmployeeIdAndWorkDateAndClockOutIsNull(UUID employeeId, LocalDate workDate);
 
+    @EntityGraph(attributePaths = {"employee", "employee.department"})
     List<AttendanceRecord> findByEmployeeIdInAndWorkDateBetween(List<UUID> employeeIds, LocalDate start, LocalDate end);
+
+    Optional<AttendanceRecord> findByEmployeeIdAndWorkDateAndLeaveTypeIsNotNull(UUID employeeId, LocalDate workDate);
 }
