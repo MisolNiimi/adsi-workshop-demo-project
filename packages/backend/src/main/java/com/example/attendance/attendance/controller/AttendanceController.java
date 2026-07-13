@@ -8,8 +8,10 @@ import com.example.attendance.attendance.dto.TodayStatusResponse;
 import com.example.attendance.attendance.service.AttendanceService;
 import com.example.attendance.common.config.security.EmployeeUserDetails;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -25,6 +27,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/attendance")
+@Validated
 public class AttendanceController {
 
     private final AttendanceService attendanceService;
@@ -37,14 +40,14 @@ public class AttendanceController {
     @ResponseStatus(HttpStatus.CREATED)
     public AttendanceRecordResponse clockIn(
             @RequestParam UUID employeeId,
-            @RequestParam(required = false) String memo) {
+            @Valid @Size(max = 100) @RequestParam(required = false) String memo) {
         return attendanceService.clockIn(employeeId, memo);
     }
 
     @PostMapping("/clock-out")
     public AttendanceRecordResponse clockOut(
             @RequestParam UUID employeeId,
-            @RequestParam(required = false) String memo) {
+            @Valid @Size(max = 100) @RequestParam(required = false) String memo) {
         return attendanceService.clockOut(employeeId, memo);
     }
 
