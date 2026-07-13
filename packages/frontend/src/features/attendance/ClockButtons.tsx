@@ -1,6 +1,6 @@
 "use client";
 
-import { LogIn, LogOut } from "lucide-react";
+import { ChevronDown, ChevronUp, LogIn, LogOut } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatTime } from "./format";
@@ -48,6 +48,8 @@ export function ClockButtons() {
   const { data: todayStatus, isLoading } = useTodayStatus();
   const clockInMutation = useClockIn();
   const clockOutMutation = useClockOut();
+  const [memoOpen, setMemoOpen] = useState(false);
+  const [memo, setMemo] = useState("");
 
   if (isLoading) {
     return (
@@ -69,6 +71,26 @@ export function ClockButtons() {
 
   const lastRecord = todayStatus?.records[todayStatus.records.length - 1];
 
+  const handleClockIn = () => {
+    const trimmed = memo.trim() || undefined;
+    clockInMutation.mutate(trimmed, {
+      onSuccess: () => {
+        setMemo("");
+        setMemoOpen(false);
+      },
+    });
+  };
+
+  const handleClockOut = () => {
+    const trimmed = memo.trim() || undefined;
+    clockOutMutation.mutate(trimmed, {
+      onSuccess: () => {
+        setMemo("");
+        setMemoOpen(false);
+      },
+    });
+  };
+
   return (
     <div className="rounded-lg border p-6 space-y-4">
       <CurrentTime />
@@ -80,11 +102,36 @@ export function ClockButtons() {
           </span>
         )}
       </div>
+
+      <div className="max-w-md mx-auto">
+        <button
+          type="button"
+          onClick={() => setMemoOpen(!memoOpen)}
+          className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors mx-auto"
+        >
+          {memoOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+          メモを追加
+        </button>
+        {memoOpen && (
+          <div className="mt-2">
+            <textarea
+              value={memo}
+              onChange={(e) => setMemo(e.target.value)}
+              maxLength={100}
+              rows={2}
+              placeholder="メモを入力（任意・100文字まで）"
+              className="w-full rounded-md border px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+            <p className="text-xs text-muted-foreground text-right mt-1">{memo.length}/100</p>
+          </div>
+        )}
+      </div>
+
       <div className="grid grid-cols-2 gap-4 max-w-md mx-auto">
         <button
           type="button"
           disabled={!canClockIn || isPending}
-          onClick={() => clockInMutation.mutate()}
+          onClick={handleClockIn}
           className="flex flex-col items-center justify-center gap-2 rounded-xl bg-green-500 py-8 text-white transition-colors hover:bg-green-600 active:bg-green-700 disabled:bg-gray-200 disabled:text-gray-400"
         >
           <LogIn className="h-8 w-8" />
@@ -93,7 +140,7 @@ export function ClockButtons() {
         <button
           type="button"
           disabled={!canClockOut || isPending}
-          onClick={() => clockOutMutation.mutate()}
+          onClick={handleClockOut}
           className="flex flex-col items-center justify-center gap-2 rounded-xl bg-orange-500 py-8 text-white transition-colors hover:bg-orange-600 active:bg-orange-700 disabled:bg-gray-200 disabled:text-gray-400"
         >
           <LogOut className="h-8 w-8" />

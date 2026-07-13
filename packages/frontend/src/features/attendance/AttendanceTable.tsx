@@ -4,6 +4,7 @@ import { type Column, DataTable } from "@/components/DataTable";
 import { Badge } from "@/components/ui/badge";
 import type { DailyAttendanceResponse } from "./attendance-api";
 import { formatDate, formatMinutes, formatTime } from "./format";
+import { MemoPopover } from "./MemoPopover";
 
 function firstClockIn(day: DailyAttendanceResponse): string {
   const record = day.records[0];
@@ -17,6 +18,10 @@ function lastClockOut(day: DailyAttendanceResponse): string {
 
 function hasCorrected(day: DailyAttendanceResponse): boolean {
   return day.records.some((r) => r.corrected);
+}
+
+function hasMemo(day: DailyAttendanceResponse): boolean {
+  return day.records.some((r) => r.clockInMemo || r.clockOutMemo);
 }
 
 const columns: Column<DailyAttendanceResponse>[] = [
@@ -49,6 +54,16 @@ const columns: Column<DailyAttendanceResponse>[] = [
     key: "overtimeMinutes",
     header: "残業",
     render: (day) => (day.overtimeMinutes > 0 ? formatMinutes(day.overtimeMinutes) : "-"),
+  },
+  {
+    key: "memo",
+    header: "メモ",
+    render: (day) => {
+      if (!hasMemo(day)) return null;
+      const record = day.records.find((r) => r.clockInMemo || r.clockOutMemo);
+      if (!record) return null;
+      return <MemoPopover record={record} />;
+    },
   },
   {
     key: "corrected",

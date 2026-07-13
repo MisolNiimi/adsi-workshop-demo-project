@@ -2,6 +2,7 @@ package com.example.attendance.common.exception;
 
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.OptimisticLockException;
+import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.lang.NonNull;
 import org.springframework.http.HttpHeaders;
@@ -44,6 +45,24 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         problem.setProperty("errors", fieldErrors);
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(problem);
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ProblemDetail handleConstraintViolation(ConstraintViolationException ex) {
+        log.warn("Constraint violation: {}", ex.getMessage());
+        var errors = ex.getConstraintViolations().stream()
+            .collect(Collectors.toMap(
+                v -> v.getPropertyPath().toString(),
+                v -> v.getMessage(),
+                (a, b) -> a
+            ));
+        var problem = ProblemDetailFactory.create(
+            HttpStatus.BAD_REQUEST,
+            "Validation Failed",
+            "One or more parameters have validation errors"
+        );
+        problem.setProperty("errors", errors);
+        return problem;
     }
 
     @ExceptionHandler(EntityNotFoundException.class)
