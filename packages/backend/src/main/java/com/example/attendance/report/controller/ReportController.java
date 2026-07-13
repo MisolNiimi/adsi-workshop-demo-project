@@ -63,4 +63,17 @@ public class ReportController {
                         "attachment; filename=\"attendance-%s.pdf\"".formatted(month))
                 .body(pdfBytes);
     }
+
+    @GetMapping("/daily/csv")
+    public ResponseEntity<byte[]> getDailyCsv(
+            @RequestParam String month,
+            @RequestParam(required = false) UUID departmentId) {
+        var records = reportService.getDailyDetailRecords(month, departmentId);
+        var csvBytes = csvExportService.exportDailyDetailToCsv(month, records);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType("text/csv"))
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"attendance-daily-%s.csv\"".formatted(month))
+                .body(csvBytes);
+    }
 }

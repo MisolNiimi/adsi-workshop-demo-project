@@ -5,6 +5,7 @@ import com.example.attendance.attendance.entity.AttendanceRecord;
 import com.example.attendance.attendance.repository.AttendanceRecordRepository;
 import com.example.attendance.employee.entity.Employee;
 import com.example.attendance.employee.repository.EmployeeRepository;
+import com.example.attendance.report.dto.DailyDetailRecord;
 import com.example.attendance.report.dto.EmployeeMonthlyRecord;
 import com.example.attendance.report.dto.MonthlyReportResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -13,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.DayOfWeek;
 import java.time.YearMonth;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -82,6 +84,44 @@ public class ReportServiceImpl implements ReportService {
                 .toList();
 
         return new MonthlyReportResponse(month, List.copyOf(records));
+    }
+
+    @Override
+    public List<DailyDetailRecord> getDailyDetailRecords(String month, UUID departmentId) {
+        var yearMonth = YearMonth.parse(month);
+        var start = yearMonth.atDay(1);
+        var end = yearMonth.atEndOfMonth();
+
+        List<Employee> employees;
+        if (departmentId != null) {
+            employees = employeeRepository.findByDepartmentId(departmentId);
+        } else {
+            employees = employeeRepository.findAll();
+        }
+
+        var employeeIds = employees.stream().map(Employee::getId).toList();
+        var allRecords = attendanceRecordRepository
+                .findByEmployeeIdInAndWorkDateBetween(employeeIds, start, end);
+
+        return allRecords.stream()
+                .sorted(Comparator.comparing(AttendanceRecord::getWorkDate)
+                        .thenComparing(r -> r.getEmployee().getName()))
+                .map(record -> {
+                    var duration = WorkDuration.calculate(List.of(record));
+                    return new DailyDetailRecord(
+                            record.getEmployee().getId(),
+                            record.getEmployee().getName(),
+                            record.getEmployee().getDepartment().getName(),
+                            record.getWorkDate(),
+                            record.getClockIn(),
+                            record.getClockOut(),
+                            record.getClockInMemo(),
+                            record.getClockOutMemo(),
+                            duration.workMinutes(),
+                            duration.overtimeMinutes()
+                    );
+                })
+                .toList();
     }
 
     private int countWeekdays(YearMonth yearMonth) {
