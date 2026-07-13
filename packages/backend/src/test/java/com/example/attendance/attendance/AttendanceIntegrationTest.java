@@ -288,6 +288,22 @@ class AttendanceIntegrationTest {
             .andExpect(status().isUnauthorized());
     }
 
+    @Test
+    @DisplayName("出勤中に再度出勤すると409が返される（冪等性）")
+    void clockIn_alreadyClockedIn_returns409() throws Exception {
+        mockMvc.perform(post("/api/attendance/clock-in")
+                .session(employeeSession)
+                .with(csrf())
+                .param("employeeId", employeeId.toString()))
+            .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/api/attendance/clock-in")
+                .session(employeeSession)
+                .with(csrf())
+                .param("employeeId", employeeId.toString()))
+            .andExpect(status().isConflict());
+    }
+
     private MockHttpSession login(String email, String password) throws Exception {
         var result = mockMvc.perform(post("/api/auth/login")
                 .contentType(APPLICATION_JSON)
