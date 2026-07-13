@@ -32,8 +32,8 @@ public class CsvExportServiceImpl implements CsvExportService {
 
         for (var record : records) {
             writer.printf("%s,%s,%d,%d,%d,%d%n",
-                    record.employeeName(),
-                    record.departmentName(),
+                    escapeCsv(record.employeeName()),
+                    escapeCsv(record.departmentName()),
                     record.workDays(),
                     record.totalWorkMinutes(),
                     record.totalOvertimeMinutes(),
@@ -56,8 +56,8 @@ public class CsvExportServiceImpl implements CsvExportService {
         for (var record : records) {
             writer.printf("%s,%s,%s,%s,%s,%d,%d,%s,%s%n",
                     record.workDate(),
-                    record.employeeName(),
-                    record.departmentName(),
+                    escapeCsv(record.employeeName()),
+                    escapeCsv(record.departmentName()),
                     formatTime(record.clockIn()),
                     formatTime(record.clockOut()),
                     record.workMinutes(),
@@ -94,7 +94,8 @@ public class CsvExportServiceImpl implements CsvExportService {
             return value;
         }
         char first = value.charAt(0);
-        if (first == '=' || first == '+' || first == '-' || first == '@' || first == '\t') {
+        if (first == '=' || first == '+' || first == '-' || first == '@'
+                || first == '\t' || first == '|' || first == '\r') {
             return "'" + value;
         }
         return value;
